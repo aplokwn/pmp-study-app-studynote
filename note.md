@@ -50,25 +50,6 @@
 
 ---
 
-## Introduction
-
-Welcome to the PMP Course Summary Notes. I am so glad you are a part of this project management education, and I hope it helps you achieve everything you want. 
-
-This course covers all the essential, current Project Management Topics from the Project Management Body of Knowledge (8th Edition and 7th Edition), to the Agile Practice Guide. 
-
-These **course summary notes** summarise all that information for you so you can easily review it as you go through the course, and again before your exam. 
-
-It also adds **PMP Fast Track** summaries to help you pass your exam, for both Traditional and Agile projects. 
-
-When you combine these notes with the Video Content and 500 Practice Questions to really help you embed the knowledge, and you practice a little bit every day, I truly believe you can pass your PMP and gain the prestige and career recognition you deserve. 
-
-I look forward to hearing about your success! 
-
-Kind regards,  
-**David McLachlan**
-
----
-
 ## PMP Fast Track
 
 The PMP Fast Track is included in this course, and is part of being a good Project Manager and passing the PMP exam. The items below also make great general tips for the exam. 
