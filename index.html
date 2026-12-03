@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>PMP Course Summary Notes — Study & Concept Review Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+  <!-- Hidden File Input for Switching .md Study Notes -->
+  <input type="file" id="md-file-input" accept=".md,.markdown,.txt" class="hidden">
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand + Mobile TOC Drawer Trigger -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobile-toc-btn" type="button" title="Table of Contents" class="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i class="ph ph-list text-xl"></i>
+        </button>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm shrink-0">
+          <i class="ph-bold ph-graduation-cap text-lg"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 id="app-doc-title" class="font-bold text-sm sm:text-base truncate">PMP Course Summary Notes</h1>
+            <span id="md-source-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span id="md-source-label">note.md</span>
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+            <span id="header-concept-count">343</span> concepts extracted • <span id="header-star-count" class="text-amber-600 dark:text-amber-400 font-semibold">0 starred</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Desktop Mode Switcher Tabs -->
+      <nav class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700/60">
+        <button type="button" data-nav="notes" class="nav-tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs">
+          <i class="ph-bold ph-book-open-text"></i>
+          <span>Study Notes</span>
+        </button>
+        <button type="button" data-nav="match" class="nav-tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          <i class="ph-bold ph-puzzle-piece"></i>
+          <span>Concept Match</span>
+        </button>
+        <button type="button" data-nav="weak" class="nav-tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          <i class="ph-fill ph-star text-amber-500"></i>
+          <span>Weak Points</span>
+          <span id="desktop-weak-badge" class="ml-0.5 px-1.5 py-0.2 text-[11px] rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 font-bold">0</span>
+        </button>
+      </nav>
+
+      <!-- Action Buttons: Load .md, Sync, GitHub Export, Theme -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="upload-md-btn" type="button" title="Upload or Switch .md Study File" class="px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+          <i class="ph-bold ph-file-arrow-up text-base text-indigo-600 dark:text-indigo-400"></i>
+          <span class="hidden xl:inline">Switch .md</span>
+        </button>
+
+        <button id="open-sync-btn" type="button" title="Sync Weak Points between PC &amp; Mobile" class="p-2 sm:px-2.5 sm:py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+          <i class="ph-bold ph-arrows-left-right text-base text-amber-500"></i>
+          <span class="hidden xl:inline">Sync ⭐</span>
+        </button>
+
+        <button id="open-github-modal-btn" type="button" title="Download separated HTML, CSS, JS, and MD files for free GitHub Pages hosting" class="px-2.5 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition flex items-center gap-1.5">
+          <i class="ph-bold ph-github-logo text-base"></i>
+          <span class="hidden sm:inline">GitHub Export</span>
+        </button>
+
+        <button id="theme-toggle-btn" type="button" aria-label="Toggle Dark Mode" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i id="theme-icon" class="ph-bold ph-sun text-lg text-amber-400"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <div class="flex-1 max-w-[1440px] w-full mx-auto flex relative pb-20 md:pb-8">
+
+    <!-- Mobile Slide-Over TOC Backdrop -->
+    <div id="toc-backdrop" class="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-xs hidden lg:hidden"></div>
+
+    <!-- Left Sidebar: Hierarchical Table of Contents & Topic Filter (Desktop Persistent + Mobile Slide-over) -->
+    <aside id="toc-sidebar" class="fixed lg:sticky top-0 lg:top-16 left-0 z-50 lg:z-10 w-72 sm:w-80 lg:w-72 xl:w-80 h-full lg:h-[calc(100vh-4rem)] bg-white dark:bg-slate-900 lg:bg-transparent lg:dark:bg-transparent border-r border-slate-200/80 dark:border-slate-800/80 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
+      
+      <!-- Mobile Drawer Header -->
+      <div class="lg:hidden flex items-center justify-between px-4 h-14 border-b border-slate-200 dark:border-slate-800">
+        <span class="font-bold text-sm flex items-center gap-2">
+          <i class="ph-bold ph-tree-structure text-indigo-500"></i>
+          Chapters &amp; Subtopics
+        </span>
+        <button id="close-toc-btn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Quick Study Progress Summary Card -->
+      <div class="p-3.5 border-b border-slate-200/70 dark:border-slate-800/80">
+        <div class="p-3 rounded-2xl bg-gradient-to-br from-indigo-500/10 via-violet-500/5 to-transparent dark:from-indigo-500/15 dark:via-slate-900 border border-indigo-200/60 dark:border-indigo-800/50">
+          <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+            <span class="text-slate-600 dark:text-slate-300">Concept Bank</span>
+            <span id="sidebar-mastery-stat" class="text-indigo-600 dark:text-indigo-400">343 items</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 mt-2">
+            <button type="button" id="sidebar-quick-weak-match" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 text-xs font-semibold flex items-center justify-center gap-1 transition">
+              <i class="ph-fill ph-star text-amber-500"></i>
+              <span>Drill Weak (<span id="sidebar-weak-count">0</span>)</span>
+            </button>
+            <button type="button" id="sidebar-quick-quiz" class="px-2.5 py-1.5 rounded-xl bg-indigo-600/10 hover:bg-indigo-600/20 text-indigo-700 dark:text-indigo-300 text-xs font-semibold flex items-center justify-center gap-1 transition">
+              <i class="ph-bold ph-lightning"></i>
+              <span>Quick Match</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOC Filter Input -->
+      <div class="px-3.5 pt-3 pb-2">
+        <div class="relative">
+          <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input id="toc-filter-input" type="text" placeholder="Jump to section..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 outline-none transition">
+        </div>
+      </div>
+
+      <!-- Scrollable TOC List -->
+      <div id="toc-tree" class="flex-1 overflow-y-auto px-2.5 pb-6 space-y-0.5 text-xs"></div>
+    </aside>
+
+    <!-- Main View Column -->
+    <main class="flex-1 min-w-0 px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6">
+
+      <!-- ========================================================= -->
+      <!-- VIEW 1: STUDY NOTES (100% Markdown Driven + Sub-Concept ⭐) -->
+      <!-- ========================================================= -->
+      <section id="view-notes" class="space-y-4">
+        <!-- Sticky Filter & Search Control Bar -->
+        <div class="bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <!-- Keyword Search -->
+            <div class="relative flex-1">
+              <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
+              <input id="notes-search-input" type="text" placeholder="Search concepts, definitions, formulas, or Agile scenarios..." class="w-full pl-10 pr-9 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 outline-none transition">
+              <button id="clear-notes-search" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600">
+                <i class="ph-bold ph-x-circle"></i>
+              </button>
+            </div>
+
+            <!-- Category / Chapter Filter -->
+            <select id="notes-category-select" aria-label="Filter by Chapter" class="sm:w-60 px-3 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 outline-none"><option value="ALL">All Chapters &amp; Sections</option><option value="Introduction">Introduction</option><option value="PMP Fast Track">PMP Fast Track</option><option value="Process Groups (PMBOK Guide – 8th Edition)">Process Groups (PMBOK Guide – 8th Edition)</option><option value="Agile Practice Guide">Agile Practice Guide</option><option value="PMBOK Guide – 7th Edition">PMBOK Guide – 7th Edition</option><option value="A Final Note">A Final Note</option><option value="Keep in Mind the PMP Exam Content Outline (ECO)">Keep in Mind the PMP Exam Content Outline (ECO)</option></select>
+          </div>
+
+          <!-- Sub-Concept Star Filter Bar + Legend -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80 text-xs">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-slate-500 dark:text-slate-400 font-medium mr-1">View Mode:</span>
+              <button type="button" id="notes-filter-all-btn" class="px-3 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition">
+                Show Full Notes
+              </button>
+              <button type="button" id="notes-filter-starred-btn" class="px-3 py-1.5 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-amber-500/15 transition flex items-center gap-1.5">
+                <i class="ph-fill ph-star text-amber-500"></i>
+                <span>Starred Sub-Concepts Only</span>
+                <span id="notes-starred-pill" class="px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px]">0</span>
+              </button>
+            </div>
+
+            <!-- Expand / Collapse All Topic Cards Controls -->
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="notes-topic-counter" class="text-[11px] font-medium text-slate-400 mr-1">40 topics</span>
+              <button type="button" id="expand-all-topics-btn" class="px-2.5 py-1.5 rounded-lg font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1">
+                <i class="ph-bold ph-arrows-out-line-vertical text-indigo-500"></i>
+                <span>Expand All</span>
+              </button>
+              <button type="button" id="collapse-all-topics-btn" class="px-2.5 py-1.5 rounded-lg font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1">
+                <i class="ph-bold ph-arrows-in-line-vertical text-slate-500"></i>
+                <span>Collapse All</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rendered Markdown Topic Cards Container -->
+        <article id="markdown-render-container" class="md-prose space-y-6"></article>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: CONCEPT MATCHING ("Straighten the Definition")    -->
+      <!-- ========================================================= -->
+      <section id="view-match" class="hidden space-y-4">
+        <!-- Matching Control Header -->
+        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+                <i class="ph-fill ph-puzzle-piece text-indigo-500"></i>
+                <span>Straighten the Definition</span>
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                Eliminate confusion between similar concepts, formulas, logs, plans, and Agile scenarios.
+              </p>
+            </div>
+
+            <!-- Sub-mode Switcher: Pair Match Board vs Tricky 4-Choice Quiz -->
+            <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 self-start">
+              <button type="button" id="submode-pairs-btn" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white dark:bg-slate-900 shadow-xs text-indigo-600 dark:text-indigo-400">
+                <i class="ph-bold ph-cards"></i>
+                <span>5-Pair Match Board</span>
+              </button>
+              <button type="button" id="submode-quiz-btn" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                <i class="ph-bold ph-check-square-offset"></i>
+                <span>4-Choice Straightener</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Filters Row: Topic + Weak Points Only + Auto-Star Mismatches -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <div>
+              <label for="match-topic-select" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Topic / Chapter</label>
+              <select id="match-topic-select" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:border-indigo-500"><option value="ALL">All Topics (343)</option><option value="PMP Fast Track">PMP Fast Track (1)</option><option value="Process Groups (PMBOK Guide – 8th Edition)">Process Groups (PMBOK Guide – 8th Edition) (158)</option><option value="Agile Practice Guide">Agile Practice Guide (53)</option><option value="PMBOK Guide – 7th Edition">PMBOK Guide – 7th Edition (131)</option></select>
+            </div>
+
+            <div>
+              <label for="match-subtopic-select" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Focus Section</label>
+              <select id="match-subtopic-select" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:border-indigo-500"><option value="ALL">All Subsections (343)</option><option value="Agile Project Fast Track">Agile Project Fast Track (1)</option><option value="Project Foundations">Project Foundations (26)</option><option value="Governance">Governance (20)</option><option value="Stakeholders">Stakeholders (18)</option><option value="Scope">Scope (18)</option><option value="Schedule">Schedule (10)</option><option value="Finance">Finance (9)</option><option value="Resources">Resources (6)</option><option value="Risk">Risk (16)</option><option value="Procurement">Procurement (13)</option><option value="Artificial Intelligence">Artificial Intelligence (22)</option><option value="Agile Manifesto and Overview">Agile Manifesto and Overview (4)</option><option value="The 12 Clarifying Principles">The 12 Clarifying Principles (1)</option><option value="The Difference Between Project Approaches">The Difference Between Project Approaches (10)</option><option value="Servant Leadership">Servant Leadership (3)</option><option value="Agile Core Foundations">Agile Core Foundations (8)</option><option value="Agile Core Practices">Agile Core Practices (1)</option><option value="Scrum Overview">Scrum Overview (3)</option><option value="eXtreme Programming (XP)">eXtreme Programming (XP) (1)</option><option value="Agile Scenarios">Agile Scenarios (21)</option><option value="Moving to an Agile Way of Work">Moving to an Agile Way of Work (1)</option><option value="Project Performance Domains">Project Performance Domains (26)</option><option value="Models, Methods, and Artifacts">Models, Methods, and Artifacts (105)</option></select>
+            </div>
+
+            <!-- Weak Points Only Toggle -->
+            <div class="flex items-end">
+              <button type="button" id="match-weak-only-btn" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 transition hover:border-amber-400">
+                <span class="flex items-center gap-1.5">
+                  <i class="ph-fill ph-star text-amber-500"></i>
+                  <span>Weak Points Only</span>
+                </span>
+                <span id="match-weak-toggle-pill" class="px-2 py-0.5 text-[11px] rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">OFF</span>
+              </button>
+            </div>
+
+            <!-- Auto-star wrong matches toggle -->
+            <div class="flex items-end">
+              <button type="button" id="auto-star-wrong-btn" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 transition">
+                <span class="flex items-center gap-1.5">
+                  <i class="ph-bold ph-magic-wand text-indigo-500"></i>
+                  <span>Auto-⭐ Mistakes</span>
+                </span>
+                <span id="auto-star-pill" class="px-2 py-0.5 text-[11px] rounded-full bg-indigo-600 text-white">ON</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Scoreboard Strip -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-4">
+              <div class="flex items-center gap-1.5">
+                <span class="text-slate-400">Pool:</span>
+                <strong id="match-pool-count" class="text-slate-800 dark:text-slate-100">0 concepts</strong>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-slate-400">Streak:</span>
+                <strong id="match-streak-count" class="text-emerald-600 dark:text-emerald-400">0 🔥</strong>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-slate-400">Accuracy:</span>
+                <strong id="match-accuracy-stat" class="text-indigo-600 dark:text-indigo-400">100%</strong>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" id="quiz-direction-btn" class="hidden px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition items-center gap-1.5">
+                <i class="ph-bold ph-arrows-clockwise"></i>
+                <span id="quiz-direction-label">Mode: Definition → Pick Term</span>
+              </button>
+              <button type="button" id="new-round-btn" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs transition flex items-center gap-1.5">
+                <i class="ph-bold ph-shuffle"></i>
+                <span>New Round</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty Pool Notice (e.g., if Weak Points Only is ON with 0 starred items) -->
+        <div id="match-empty-state" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center mx-auto">
+            <i class="ph-fill ph-star text-2xl"></i>
+          </div>
+          <h3 class="font-bold text-base">No Concepts Match Your Current Filter</h3>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+            Star some concepts or sub-concepts while reading Study Notes, or turn off the "Weak Points Only" filter to practice from all extracted concepts.
+          </p>
+          <button type="button" id="disable-weak-filter-btn" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">
+            Practice All Concepts in Topic
+          </button>
+        </div>
+
+        <!-- SUB-MODE A: 5-PAIR TAP-TO-MATCH BOARD -->
+        <div id="pair-match-container" class="space-y-4">
+          <!-- Mismatch Alert Banner with 1-Tap Star -->
+          <div id="pair-feedback-banner" class="hidden p-3.5 rounded-2xl border text-xs sm:text-sm flex items-center justify-between gap-3"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <!-- Left Column: 5 Concepts -->
+            <div class="lg:col-span-5 space-y-2.5">
+              <div class="flex items-center justify-between px-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">1. Tap a Concept / Vocab</span>
+                <span id="pairs-remaining-label" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">0 / 5 matched</span>
+              </div>
+              <div id="pair-terms-list" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Right Column: 5 Shuffled Definitions -->
+            <div class="lg:col-span-7 space-y-2.5">
+              <div class="flex items-center justify-between px-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">2. Tap Matching Definition</span>
+                <span class="text-[11px] text-slate-400">Concept names masked</span>
+              </div>
+              <div id="pair-defs-list" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-MODE B: 4-CHOICE TRICKY DEFINITION STRAIGHTENER -->
+        <div id="quiz-match-container" class="hidden">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-7 shadow-xs max-w-3xl mx-auto space-y-5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="quiz-breadcrumb" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-semibold truncate">
+                  Topic
+                </span>
+                <span id="quiz-parent-badge" class="hidden px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs truncate"></span>
+              </div>
+
+              <button type="button" id="quiz-star-btn" title="Toggle Weak Point Star" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-amber-400 text-xs font-semibold flex items-center gap-1.5 transition shrink-0">
+                <i id="quiz-star-icon" class="ph ph-star text-base"></i>
+                <span id="quiz-star-text">Star Weak Point</span>
+              </button>
+            </div>
+
+            <!-- Prompt Card -->
+            <div class="p-4 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <p id="quiz-prompt-label" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                Which concept matches this definition?
+              </p>
+              <div id="quiz-prompt-body" class="text-sm sm:text-base font-medium leading-relaxed text-slate-800 dark:text-slate-100"></div>
+            </div>
+
+            <!-- 4 Options from Same/Related Subtopic -->
+            <div id="quiz-options-grid" class="grid grid-cols-1 gap-2.5"></div>
+
+            <!-- Explanation & Next Button -->
+            <div id="quiz-feedback-box" class="hidden p-4 rounded-2xl border text-xs sm:text-sm space-y-2"></div>
+
+            <div class="flex items-center justify-between pt-2">
+              <span class="text-xs text-slate-400">Distractors prioritized from the same topic to sharpen distinctions</span>
+              <button type="button" id="quiz-next-btn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition flex items-center gap-1.5">
+                <span>Next Question</span>
+                <i class="ph-bold ph-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: WEAK POINTS REFRESH HUB (⭐ Dashboard + Flip)     -->
+      <!-- ========================================================= -->
+      <section id="view-weak" class="hidden space-y-5">
+        <!-- Header Card -->
+        <div class="bg-white dark:bg-slate-900 p-4 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-semibold mb-1.5">
+                <i class="ph-fill ph-star text-amber-500"></i>
+                <span>Personalized Weak Point Refresher</span>
+              </div>
+              <h2 class="text-lg sm:text-xl font-bold">Starred Concepts &amp; Sub-Concepts</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                Review tricky vocabulary with rapid flashcards, launch a Weak-Points-Only match session, or sync across PC &amp; Mobile.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="weak-flip-mode-btn" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold shadow-xs transition flex items-center gap-1.5">
+                <i class="ph-bold ph-cards"></i>
+                <span>Flashcard Flip Mode</span>
+              </button>
+              <button type="button" id="weak-start-match-btn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition flex items-center gap-1.5">
+                <i class="ph-bold ph-puzzle-piece"></i>
+                <span>Match Weak Points</span>
+              </button>
+              <button type="button" id="weak-sync-btn" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                <i class="ph-bold ph-arrows-left-right text-amber-500"></i>
+                <span>Sync JSON</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flashcard Flip Deck Drawer (Collapsible) -->
+        <div id="weak-flashcard-panel" class="hidden bg-white dark:bg-slate-900 p-4 sm:p-6 rounded-2xl border-2 border-amber-400/60 dark:border-amber-500/40 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+              <i class="ph-fill ph-lightning"></i>
+              <span>Quick Weak-Point Flashcards (<span id="fc-index-label">1 / 1</span>)</span>
+            </span>
+            <button type="button" id="close-flashcard-btn" class="text-xs font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+              Close Deck ✕
+            </button>
+          </div>
+
+          <!-- 3D Flip Card -->
+          <div id="flashcard-stage" class="perspective-1000 max-w-2xl mx-auto cursor-pointer select-none">
+            <div id="flashcard-inner" class="flip-card-inner relative min-h-[230px] sm:min-h-[250px] w-full">
+              <!-- Front: Concept + Breadcrumb -->
+              <div class="backface-hidden absolute inset-0 rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-900 border border-slate-200 dark:border-slate-700 p-6 flex flex-col justify-between">
+                <div class="flex items-center justify-between text-xs text-slate-400">
+                  <span id="fc-front-cat" class="truncate">Category</span>
+                  <span>Tap card to flip ↻</span>
+                </div>
+                <div class="my-auto text-center py-4">
+                  <span id="fc-front-parent" class="block text-xs font-medium text-indigo-500 mb-1"></span>
+                  <h3 id="fc-front-term" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Concept</h3>
+                </div>
+                <div class="text-center text-[11px] text-slate-400">Try recalling the exact definition before flipping</div>
+              </div>
+
+              <!-- Back: Definition -->
+              <div class="backface-hidden rotate-y-180 absolute inset-0 rounded-2xl bg-gradient-to-br from-indigo-50/90 to-white dark:from-slate-800 dark:to-slate-900 border border-indigo-200 dark:border-indigo-800/70 p-6 flex flex-col justify-between overflow-y-auto">
+                <div class="flex items-center justify-between text-xs text-indigo-600 dark:text-indigo-400 font-semibold">
+                  <span id="fc-back-term" class="truncate">Concept</span>
+                  <span>Definition</span>
+                </div>
+                <div id="fc-back-def" class="my-auto py-3 text-sm sm:text-base leading-relaxed text-slate-800 dark:text-slate-100"></div>
+                <div class="text-[11px] text-slate-400 text-center">Tap card to flip back</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Flashcard Controls -->
+          <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+            <button type="button" id="fc-prev-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold">
+              ← Prev
+            </button>
+            <button type="button" id="fc-keep-star-btn" class="px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 text-xs font-semibold flex items-center gap-1.5">
+              <i class="ph-fill ph-star text-amber-500"></i>
+              <span>Still Weak — Keep ⭐</span>
+            </button>
+            <button type="button" id="fc-mastered-btn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5">
+              <i class="ph-bold ph-check"></i>
+              <span>Mastered — Remove ⭐</span>
+            </button>
+            <button type="button" id="fc-next-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold">
+              Next →
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Clear Filter Bar for Starred List -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+          <div class="relative flex-1">
+            <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input id="weak-search-input" type="text" placeholder="Filter your starred weak points..." class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 outline-none focus:border-indigo-500">
+          </div>
+          <button type="button" id="seed-recommended-stars-btn" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+            <i class="ph-bold ph-sparkle text-amber-500"></i>
+            <span>Star Common Exam Traps</span>
+          </button>
+        </div>
+
+        <!-- Grouped Weak Points List -->
+        <div id="weak-list-container" class="space-y-4"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Sticky Navigation Bar -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 grid grid-cols-3 gap-1">
+    <button type="button" data-nav="notes" class="nav-tab-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
+      <i class="ph-bold ph-book-open-text text-lg"></i>
+      <span>Notes</span>
+    </button>
+    <button type="button" data-nav="match" class="nav-tab-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition text-slate-500 dark:text-slate-400">
+      <i class="ph-bold ph-puzzle-piece text-lg"></i>
+      <span>Match</span>
+    </button>
+    <button type="button" data-nav="weak" class="nav-tab-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition text-slate-500 dark:text-slate-400">
+      <i class="ph-fill ph-star text-lg text-amber-500"></i>
+      <span>Weak (<span id="mobile-weak-badge">0</span>)</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: PC <-> MOBILE WEAK POINTS JSON SYNC              -->
+  <!-- ========================================================= -->
+  <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-5 sm:p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base sm:text-lg flex items-center gap-2">
+          <i class="ph-bold ph-arrows-left-right text-amber-500"></i>
+          <span>Sync Weak Points (PC ↔ Mobile)</span>
+        </h3>
+        <button type="button" data-close-modal="sync-modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i class="ph-bold ph-x"></i>
+        </button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+        Since GitHub Pages is 100% static and free, your starred concepts save locally in your browser. Copy or download this sync code to transfer your starred weak points between PC and phone!
+      </p>
+      <div>
+        <label for="sync-json-textarea" class="block text-xs font-semibold mb-1.5">Starred Weak Points Sync Payload (JSON)</label>
+        <textarea id="sync-json-textarea" rows="5" class="w-full p-3 rounded-xl font-mono text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:border-indigo-500"></textarea>
+      </div>
+      <div id="sync-status-msg" class="hidden text-xs font-semibold px-3 py-2 rounded-xl"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex items-center gap-2">
+          <button type="button" id="copy-sync-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5">
+            <i class="ph-bold ph-copy"></i>
+            <span>Copy Code</span>
+          </button>
+          <button type="button" id="download-sync-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5">
+            <i class="ph-bold ph-download-simple"></i>
+            <span>Download .json</span>
+          </button>
+        </div>
+        <button type="button" id="import-sync-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5">
+          <i class="ph-bold ph-upload-simple"></i>
+          <span>Import &amp; Merge Stars</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: GITHUB PAGES MULTI-FILE EXPORT HELPER            -->
+  <!-- ========================================================= -->
+  <div id="github-modal" class="fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs flex">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-xl w-full p-5 sm:p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base sm:text-lg flex items-center gap-2">
+          <i class="ph-bold ph-github-logo text-indigo-500 text-xl"></i>
+          <span>Host Free on GitHub Pages (`html`, `css`, `js`, `md`)</span>
+        </h3>
+        <button type="button" data-close-modal="github-modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i class="ph-bold ph-x"></i>
+        </button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        Download the clean, modular repository structure below and upload the files to any GitHub repository. Whenever you edit <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">note.md</code> on GitHub, the web app automatically fetches and parses your updated notes!
+      </p>
+
+      <!-- Individual Clean File Downloads -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button type="button" data-export-file="index.html" class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 bg-slate-50 dark:bg-slate-800/60 text-left transition flex items-center justify-between group">
+          <div>
+            <div class="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">index.html</div>
+            <div class="text-[11px] text-slate-500">Clean HTML shell</div>
+          </div>
+          <i class="ph-bold ph-download-simple text-slate-400 group-hover:text-indigo-500"></i>
+        </button>
+
+        <button type="button" data-export-file="style.css" class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 bg-slate-50 dark:bg-slate-800/60 text-left transition flex items-center justify-between group">
+          <div>
+            <div class="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">style.css</div>
+            <div class="text-[11px] text-slate-500">Reader &amp; card animations</div>
+          </div>
+          <i class="ph-bold ph-download-simple text-slate-400 group-hover:text-indigo-500"></i>
+        </button>
+
+        <button type="button" data-export-file="app.js" class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 bg-slate-50 dark:bg-slate-800/60 text-left transition flex items-center justify-between group">
+          <div>
+            <div class="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">app.js</div>
+            <div class="text-[11px] text-slate-500">Parser, matcher &amp; star logic</div>
+          </div>
+          <i class="ph-bold ph-download-simple text-slate-400 group-hover:text-indigo-500"></i>
+        </button>
+
+        <button type="button" data-export-file="note.md" class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 bg-slate-50 dark:bg-slate-800/60 text-left transition flex items-center justify-between group">
+          <div>
+            <div class="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">note.md</div>
+            <div class="text-[11px] text-slate-500">Your clean Markdown notes</div>
+          </div>
+          <i class="ph-bold ph-download-simple text-slate-400 group-hover:text-emerald-500"></i>
+        </button>
+      </div>
+
+      <button type="button" id="download-all-github-btn" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+        <i class="ph-bold ph-package"></i>
+        <span>Download All 4 Files (`index.html`, `style.css`, `app.js`, `note.md`)</span>
+      </button>
+
+      <!-- 3-Step GitHub Pages Guide -->
+      <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800 text-xs space-y-1.5 text-slate-600 dark:text-slate-300">
+        <div class="font-bold text-slate-800 dark:text-slate-100">30-Second Free GitHub Hosting Steps:</div>
+        <p>1. Create a free repository on GitHub and upload <code class="font-mono">index.html</code>, <code class="font-mono">style.css</code>, <code class="font-mono">app.js</code>, and <code class="font-mono">note.md</code>.</p>
+        <p>2. Open <strong>Settings → Pages</strong>, set Source to <strong>Deploy from a branch (`main` / root)</strong>, and click Save.</p>
+        <p>3. Visit your live URL on PC or Mobile! Edit <code class="font-mono">note.md</code> anytime to update all study notes and matching decks.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-notification" class="fixed bottom-20 md:bottom-6 right-4 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2">
+    <i class="ph-fill ph-check-circle text-emerald-400 dark:text-emerald-600 text-base"></i>
+    <span id="toast-text">Saved</span>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- EMBEDDED FALLBACK MARKDOWN (`note.md` complete content)   -->
+  <!-- ========================================================= -->
+  
+
+  <!-- ========================================================= -->
+  <!-- CORE APPLICATION LOGIC (also exported cleanly as app.js)  -->
+  <!-- ========================================================= -->
+  
+
+<script src="./app.js" defer=""></script></body>
+</html>

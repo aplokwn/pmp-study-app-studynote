@@ -1,0 +1,129 @@
+:root {
+      color-scheme: light dark;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom Subtle Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: rgba(71, 85, 105, 0.7);
+    }
+
+    /* Markdown Study Reader Typography & Interactive Star Highlights */
+    .md-prose h1 {
+      font-size: 1.875rem;
+      line-height: 2.25rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.75rem;
+    }
+    .md-prose h2 {
+      font-size: 1.45rem;
+      line-height: 1.95rem;
+      font-weight: 700;
+      margin-top: 2.25rem;
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      scroll-margin-top: 5.5rem;
+    }
+    .md-prose h3 {
+      font-size: 1.2rem;
+      line-height: 1.7rem;
+      font-weight: 700;
+      margin-top: 1.65rem;
+      margin-bottom: 0.65rem;
+      scroll-margin-top: 5.5rem;
+    }
+    .md-prose h4 {
+      font-size: 1.025rem;
+      line-height: 1.5rem;
+      font-weight: 600;
+      margin-top: 1.25rem;
+      margin-bottom: 0.5rem;
+      color: #4f46e5;
+      scroll-margin-top: 5.5rem;
+    }
+    .dark .md-prose h4 {
+      color: #818cf8;
+    }
+    .md-prose p {
+      margin-bottom: 0.75rem;
+      line-height: 1.68;
+    }
+    .md-prose hr {
+      margin: 1.75rem 0;
+      border-color: rgba(148, 163, 184, 0.25);
+    }
+    .md-prose .topic-card-heading {
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      font-size: 1rem;
+      line-height: 1.45rem;
+    }
+    @media (min-width: 640px) {
+      .md-prose .topic-card-heading {
+        font-size: 1.075rem;
+      }
+    }
+
+    /* Concept Star Row Highlighting */
+    .concept-item-starred {
+      background: rgba(245, 158, 11, 0.11);
+      border-left: 3px solid #f59e0b !important;
+    }
+    .dark .concept-item-starred {
+      background: rgba(245, 158, 11, 0.14);
+      border-left: 3px solid #fbbf24 !important;
+    }
+
+    /* Flashcard 3D Flip */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .flip-card-inner {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card-flipped {
+      transform: rotateY(180deg);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    /* Match Board Animations */
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shakeError 0.38s ease-in-out;
+    }
+
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.5rem 0;
+      margin: 0.5rem 0 !important;
+    }
